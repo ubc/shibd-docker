@@ -131,7 +131,8 @@ configuration shibd rejects or that cannot work.
 |---|---|---|
 | `SHIB_SP_CERT`, `SHIB_SP_KEY` | empty | PEM text of the SP certificate and key, written to `/etc/shibboleth/cert/` when `sp-key.pem` is not already there (for example from a mounted Secret). With neither and no mounted key, the entrypoint generates a 10-year self-signed pair, so the SP's key changes on every restart unless that directory persists. |
 | `LOG_LEVEL` | `INFO` | Root log level. Keep it at `INFO` or above in production: `DEBUG` logs whole SAML assertions, names and email addresses included. |
-| `SHIBD_VERSION` | `3.5.0-1.el9` | Shibboleth RPM installed at build time; changing it at run time does nothing. |
+| `SHIBD_VERSION` | `3.6.1-1.el9` | Shibboleth RPM installed at build time; changing it at run time does nothing. |
+| `OPENSAML_VERSION`, `XMLTOOLING_VERSION` | `3.3.2-1.el9`, `3.3.1-1.el9` | The `libsaml13` and `libxmltooling11` RPMs installed with it. OpenSAML must be 3.3.2 or later (Shibboleth SP advisory secadv_20261130, forged ECP assertions). Build-time only, like `SHIBD_VERSION`. |
 | `SSH_ENABLED`, `SSH_PUBLIC_KEY` | unset | `Dockerfile-debug` only (the main image has no sshd): start sshd and allow this key for root. |
 
 ## IdP metadata from a file

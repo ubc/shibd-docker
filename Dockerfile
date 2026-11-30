@@ -6,7 +6,13 @@ LABEL maintainer="pan.luo@ubc.ca"
 ENV LD_LIBRARY_PATH=/opt/shibboleth/lib64:$LD_LIBRARY_PATH
 # Shibd log level
 ENV LOG_LEVEL=INFO
-ENV SHIBD_VERSION=3.5.0-1.el9
+ENV SHIBD_VERSION=3.6.1-1.el9
+# OpenSAML and XMLTooling are pinned too. The shibboleth RPM only asks for
+# libsaml.so.13, so without a pin yum can keep an older libsaml13, and OpenSAML
+# before 3.3.2 accepts forged ECP assertions (Shibboleth SP advisory
+# secadv_20261130).
+ENV OPENSAML_VERSION=3.3.2-1.el9
+ENV XMLTOOLING_VERSION=3.3.1-1.el9
 ENV SHIBD_REMOTE_USER=somerandomname
 ENV SHIBD_CONSISTENT_ADDRESS=true
 ENV SHIBBOLETH_COOKIE_PROPS=http
@@ -28,10 +34,12 @@ COPY shibboleth.repo /etc/yum.repos.d/
 # configuration uses cert/sp-key.pem and cert/sp-cert.pem instead, and a key
 # baked into a public image is no secret, so remove them in the same layer.
 # libxml2 has the xmllint check-idp-metadata.sh uses (gettext and dnf pull it in anyway).
+# procps-ng (pgrep, ps) came in through initscripts up to SP 3.5; 3.6 no longer
+# pulls it, and the tests and anyone debugging in the container use it.
 RUN yum -y update \
     && dnf install -y 'dnf-command(config-manager)' \
     && dnf config-manager --set-enabled crb \
-    && yum -y install shibboleth-${SHIBD_VERSION} mariadb-connector-odbc gettext mysql nc libxml2 \
+    && yum -y install shibboleth-${SHIBD_VERSION} libsaml13-${OPENSAML_VERSION} libxmltooling11-${XMLTOOLING_VERSION} mariadb-connector-odbc gettext mysql nc libxml2 procps-ng \
     && ln -s /usr/lib64/libmaodbc.so /usr/lib64/libmyodbc8.so \
     && rm -f /etc/shibboleth/sp-signing-key.pem /etc/shibboleth/sp-signing-cert.pem \
              /etc/shibboleth/sp-encrypt-key.pem /etc/shibboleth/sp-encrypt-cert.pem \
